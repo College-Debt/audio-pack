@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "pack_format": 107,
+    "description": "College Debt SMP custom audio",
+    "min_format": 88,
+    "max_format": 107,
+    "supported_formats": {
+      "min_inclusive": 88,
+      "max_inclusive": 107
+    }
+  }
+}

@@ -1,0 +1,44 @@
+name: Release Audio Pack
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Stage pack files
+        run: |
+          mkdir -p /tmp/audio-pack-src/assets
+          cp pack.mcmeta /tmp/audio-pack-src/
+          cp -R assets/. /tmp/audio-pack-src/assets/
+          find /tmp/audio-pack-src -name ".gitkeep" -delete
+
+      - name: Optimize Audio Pack with PackSquash
+        uses: ComunidadAylas/PackSquash-action@v4
+        with:
+          packsquash_version: latest
+          options: |
+            pack_directory = '/tmp/audio-pack-src'
+            output_file_path = '/tmp/audio-pack.zip'
+            ["**/*.ogg"]
+            transcode_ogg = false
+            two_pass_vorbis_optimization_and_validation = true
+
+      - name: Create Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="v$(date +'%Y.%m.%d')-${{ github.run_id }}"
+          gh release create "$TAG_NAME" /tmp/audio-pack.zip \
+            --title "College Debt SMP Custom Audio - $TAG_NAME" \
+            --notes "Automated release containing the latest custom music discs and goat horn audio."
